@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mortgage stress test calculator</title>
+<meta name="claude:search" content="A mortgage payment calculator for Canada and the USA. Enter home price, down payment, interest rate and amortization to see the monthly payment today, the payment if the rate rises by 2%, the Canadian stress-test rate, and how much to keep as a three-month cushion. Black and gold design with large figures and comparison bars.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0d0d);--ink:light-dark(#111111,#f2efe8);--mute:light-dark(#5d5d5d,#a9a49a);--line:light-dark(#e4e0d6,#2b2a27);--panel:light-dark(#f7f4ec,#171614);--gold:#d9a53f;--dark:#0d0d0d;--red:#d8432f;--ok:#2f8f5b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;line-height:1.05}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--dark);color:#f2efe8}
+header .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+header h1{margin:0;font-size:clamp(32px,5vw,50px)}
+header h1 span{color:var(--gold)}
+header p{margin:8px 0 0;color:#cfc9bc;max-width:60ch}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:#f2efe8}
+.coin{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3d27a,#b8862b 70%);display:grid;place-items:center;color:#1a1408;font-family:"Archivo Black";font-size:15px;box-shadow:inset 0 0 0 3px #8c6420}
+</style>
+<header class="band">
+ <div class="wrap">
+  <div>
+   <h1>What if your rate goes <span>up 2%?</span></h1>
+   <p>Check your mortgage before the bank does. See today's payment, the payment after a rate jump, and the cushion you need.</p>
+  </div>
+  <div class="brand"><div class="coin">M</div>Millennium PRF</div>
+ </div>
+</header>
+
+<style>
+main .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,3vw,40px)}
+@media(max-width:760px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+form{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:14px;align-content:start}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{font:700 16px Montserrat,sans-serif;min-height:46px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+label{display:grid;gap:6px;font-weight:600;font-size:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.in{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:46px;padding-inline:12px}
+.in span{color:var(--mute);font-weight:600}
+input,select{font:600 16px Montserrat,sans-serif;color:var(--ink);background:transparent;border:0;width:100%;min-height:44px;padding:0 6px;outline:none}
+select{appearance:auto}
+.in:focus-within,.seg button:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hint{font-size:13px;color:var(--mute);font-weight:400}
+.reset{justify-self:start;font:600 14px Montserrat;background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:44px}
+</style>
+<main class="band">
+ <div class="wrap">
+  <form id="f">
+   <div class="seg" role="group" aria-label="Country">
+    <button type="button" id="ca" aria-pressed="true">Canada</button>
+    <button type="button" id="us" aria-pressed="false">USA</button>
+   </div>
+   <label>Home price<div class="in"><span>$</span><input id="price" inputmode="numeric" value="600,000"></div></label>
+   <div class="row2">
+    <label>Down payment<div class="in"><span>$</span><input id="down" inputmode="numeric" value="120,000"></div></label>
+    <label>Interest rate<div class="in"><input id="rate" inputmode="decimal" value="4.5"><span>%</span></div></label>
+   </div>
+   <div class="row2">
+    <label>Amortization<div class="in"><select id="years"><option>15</option><option>20</option><option selected>25</option><option>30</option></select><span>yrs</span></div></label>
+    <label>Monthly income<div class="in"><span>$</span><input id="inc" inputmode="numeric" value="9,000"></div><span class="hint">before tax, optional</span></label>
+   </div>
+   <button type="button" class="reset" id="reset">Reset to example</button>
+  </form>
+
+  <style>
+  .out{display:grid;gap:18px;align-content:start}
+  .hero{background:var(--dark);color:#f2efe8;border-radius:14px;padding:22px}
+  .hero small{display:block;color:#cfc9bc;font-weight:600}
+  .big{font-size:clamp(44px,7vw,68px);margin:4px 0}
+  .hero .big b{font-weight:400;color:var(--gold)}
+  .bars{display:grid;gap:10px;margin-top:14px}
+  .bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;font-weight:600}
+  .track{height:18px;background:#2b2a27;border-radius:9px;overflow:hidden}
+  .fill{height:100%;border-radius:9px;background:var(--gold)}
+  .fill.r{background:var(--red)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+  .card{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel)}
+  .card h2{font-size:15px;font-family:Montserrat;font-weight:700;margin:0 0 6px;color:var(--mute)}
+  .card .v{font-family:"Archivo Black";font-size:30px;line-height:1.1}
+  .card p{margin:6px 0 0;font-size:14px;color:var(--mute)}
+  .up{color:var(--red)}.ok{color:var(--ok)}
+  </style>
+  <section class="out" aria-live="polite">
+   <div class="hero">
+    <small>Your monthly payment today</small>
+    <div class="big"><b id="pNow"></b></div>
+    <small id="loanLine"></small>
+    <div class="bars">
+     <div class="bar"><span>Today</span><div class="track"><div class="fill" id="bNow"></div></div><span id="tNow"></span></div>
+     <div class="bar"><span>Rate +2%</span><div class="track"><div class="fill r" id="bUp"></div></div><span id="tUp"></span></div>
+    </div>
+   </div>
+   <div class="cards">
+    <div class="card"><h2>If your rate rises 2%</h2><div class="v up" id="diff"></div><p id="diffP"></p></div>
+    <div class="card"><h2 id="stH">Canadian stress test</h2><div class="v" id="st"></div><p id="stP"></p></div>
+    <div class="card"><h2>3-month cushion</h2><div class="v" id="cush"></div><p>Savings to keep paying if your income stops for 3 months.</p></div>
+    <div class="card"><h2>Share of your income</h2><div class="v" id="share"></div><p id="shareP"></p></div>
+    <div class="card"><h2>Total interest</h2><div class="v" id="int"></div><p id="intP"></p></div>
+   </div>
+  </section>
+ </div>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line)}
+footer .wrap{display:grid;gap:8px;font-size:14px;color:var(--mute);max-width:900px;margin:0}
+footer p{margin:0}
+</style>
+<footer class="band">
+ <div class="wrap">
+  <p id="note"></p>
+  <p>Payments cover principal and interest only. Property tax, insurance and fees are not included. Canada uses semi-annual compounding for fixed rates; the USA uses monthly compounding. The Canadian qualifying rate is the higher of your rate + 2% or 5.25% (OSFI).</p>
+  <p><b>Education only, not financial advice.</b> Talk to a licensed mortgage professional before you borrow. Made by Millennium PRF.</p>
+ </div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const num=s=>parseFloat(String(s).replace(/[^0-9.]/g,''))||0;
+const money=x=>'$'+Math.round(x).toLocaleString('en-US');
+const ex={country:'ca',price:'600,000',down:'120,000',rate:'4.5',years:'25',inc:'9,000'};
+let country='ca';
+function pay(P,ratePct,yrs,c){
+  const n=yrs*12,r=ratePct/100;
+  if(r<=0)return P/n;
+  const i=c==='ca'?Math.pow(1+r/2,1/6)-1:r/12;
+  return P*i/(1-Math.pow(1+i,-n));
+}
+function fmtInput(el){const v=num(el.value);if(v)el.value=Math.round(v).toLocaleString('en-US')}
+function calc(){
+  const price=num($('price').value),down=Math.min(num($('down').value),price),rate=num($('rate').value),yrs=+$('years').value,inc=num($('inc').value);
+  const P=Math.max(price-down,0);
+  const now=pay(P,rate,yrs,country),up=pay(P,rate+2,yrs,country);
+  const qRate=Math.max(rate+2,5.25),q=pay(P,qRate,yrs,country);
+  const max=Math.max(up,1);
+  $('pNow').textContent=money(now);
+  const dp=price?down/price*100:0;
+  $('loanLine').textContent=`Loan ${money(P)} · ${dp.toFixed(1)}% down · ${rate}% · ${yrs} years`;
+  $('bNow').style.width=(now/max*100)+'%';$('bUp').style.width='100%';
+  $('tNow').textContent=money(now);$('tUp').textContent=money(up);
+  $('diff').textContent='+'+money(up-now)+'/mo';
+  $('diffP').textContent=`At ${(rate+2).toFixed(2)}% you would pay ${money(up)} a month — ${money((up-now)*12)} more a year.`;
+  if(country==='ca'){
+    $('stH').textContent='Canadian stress test';
+    $('st').textContent=money(q)+'/mo';
+    $('stP').textContent=`Banks check you can afford ${qRate.toFixed(2)}%, not ${rate}%. This is the payment they test.`;
+  }else{
+    $('stH').textContent='Payment at +2%';
+    $('st').textContent=money(up)+'/mo';
+    $('stP').textContent='The USA has no single stress test rule; use the +2% payment as your own check.';
+  }
+  $('cush').textContent=money(now*3);
+  if(inc>0){
+    const s=now/inc*100,su=up/inc*100;
+    $('share').textContent=s.toFixed(0)+'%';
+    $('shareP').textContent=`of your monthly income today, ${su.toFixed(0)}% if the rate rises 2%.`;
+  }else{$('share').textContent='—';$('shareP').textContent='Add your monthly income to see this.'}
+  const tot=now*yrs*12-P;
+  $('int').textContent=money(tot);
+  $('intP').textContent=`paid over ${yrs} years at ${rate}%, if the rate never changes.`;
+  let n='';
+  if(dp<20)n=country==='ca'?'Your down payment is under 20%: in Canada, mortgage default insurance is added to the loan (not included here).':'Your down payment is under 20%: in the USA, lenders usually add private mortgage insurance (PMI), not included here.';
+  $('note').textContent=n;$('note').hidden=!n;
+  try{localStorage.setItem('mprf-calc',JSON.stringify({country,price:$('price').value,down:$('down').value,rate:$('rate').value,years:$('years').value,inc:$('inc').value}))}catch(e){}
+}
+function setCountry(c,init){
+  country=c;$('ca').setAttribute('aria-pressed',c==='ca');$('us').setAttribute('aria-pressed',c==='us');
+  if(!init)$('years').value=c==='ca'?'25':'30';
+  calc();
+}
+function load(d){country=d.country||'ca';['price','down','rate','years','inc'].forEach(k=>{if(d[k]!=null)$(k).value=d[k]});setCountry(country,true)}
+$('ca').addEventListener('click',()=>setCountry('ca'));
+$('us').addEventListener('click',()=>setCountry('us'));
+['price','down','rate','inc'].forEach(k=>{$(k).addEventListener('input',calc);});
+['price','down','inc'].forEach(k=>$(k).addEventListener('blur',e=>{fmtInput(e.target);calc()}));
+$('years').addEventListener('change',calc);
+$('reset').addEventListener('click',()=>load(ex));
+$('f').addEventListener('submit',e=>e.preventDefault());
+let saved=null;try{saved=JSON.parse(localStorage.getItem('mprf-calc'))}catch(e){}
+load(saved||ex);
+}
+</script>
+</body>
+</html>
